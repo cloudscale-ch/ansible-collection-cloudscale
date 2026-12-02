@@ -1,0 +1,110 @@
+---
+- name: Add extra route in check mode
+  cloudscale_ch.cloud.router_extra_route:
+    router: '{{ test_router.uuid }}'
+    destination: '192.168.0.0/16'
+    next_hop: '{{ test_next_hop }}'
+  register: route
+  check_mode: true
+- name: 'VERIFY: Add extra route in check mode'
+  assert:
+    that:
+      - route is changed
+      - not route.uuid
+
+- name: Add extra route
+  cloudscale_ch.cloud.router_extra_route:
+    router: '{{ test_router.uuid }}'
+    destination: '192.168.0.0/16'
+    next_hop: '{{ test_next_hop }}'
+  register: route
+- name: 'VERIFY: Add extra route'
+  assert:
+    that:
+      - route is changed
+      - route.destination == '192.168.0.0/16'
+      - route.next_hop == "{{ test_next_hop }}"
+      - route.uuid is defined
+      - route.state == 'present'
+
+- name: Remember route uuid
+  set_fact:
+    route_uuid: '{{ route.uuid }}'
+
+- name: Add extra route idempotence
+  cloudscale_ch.cloud.router_extra_route:
+    router: '{{ test_router.uuid }}'
+    destination: '192.168.0.0/16'
+    next_hop: '{{ test_next_hop }}'
+  register: route
+- name: 'VERIFY: Add extra route idempotence'
+  assert:
+    that:
+      - route is not changed
+      - route.uuid == route_uuid
+      - route.state == 'present'
+
+- name: Remove extra route in check mode
+  cloudscale_ch.cloud.router_extra_route:
+    router: '{{ test_router.uuid }}'
+    uuid: '{{ route_uuid }}'
+    state: absent
+  register: route
+  check_mode: true
+- name: 'VERIFY: Remove extra route in check mode'
+  assert:
+    that:
+      - route is changed
+      - route.state == 'present'
+
+- name: Remove extra route by UUID
+  cloudscale_ch.cloud.router_extra_route:
+    router: '{{ test_router.uuid }}'
+    uuid: '{{ route_uuid }}'
+    state: absent
+  register: route
+- name: 'VERIFY: Remove extra route'
+  assert:
+    that:
+      - route is changed
+      - route.state == 'absent'
+
+- name: Remove extra route idempotence
+  cloudscale_ch.cloud.router_extra_route:
+    router: '{{ test_router.uuid }}'
+    uuid: '{{ route_uuid }}'
+    state: absent
+  register: route
+- name: 'VERIFY: Remove extra route idempotence'
+  assert:
+    that:
+      - route is not changed
+      - route.state == 'absent'
+
+- name: Re-add a route for absent-idempotence-from-absent test
+  cloudscale_ch.cloud.router_extra_route:
+    router: '{{ test_router.uuid }}'
+    destination: '10.0.0.0/8'
+    next_hop: '{{ test_next_hop }}'
+  register: route2
+- name: 'VERIFY: Re-add route'
+  assert:
+    that:
+      - route2 is changed
+      - route2.uuid is defined
+
+- name: Remember second route uuid
+  set_fact:
+    route2_uuid: '{{ route2.uuid }}'
+
+- name: Remove second route by UUID
+  cloudscale_ch.cloud.router_extra_route:
+    router: '{{ test_router.uuid }}'
+    uuid: '{{ route2_uuid }}'
+    state: absent
+  register: removed2
+- name: 'VERIFY: Remove second route'
+  assert:
+    that:
+      - removed2 is changed
+      - removed2.state == 'absent'

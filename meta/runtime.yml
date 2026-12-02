@@ -12,6 +12,7 @@ action_groups:
   - network
   - objects_user
   - router
+  - router_extra_route
   - server_group
   - server
   - subnet
