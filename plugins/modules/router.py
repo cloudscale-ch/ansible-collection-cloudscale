@@ -229,6 +229,31 @@ interfaces:
               returned: success
               type: str
               sample: 172.20.160.0/24
+extra_routes:
+  description: List of extra route objects attached to this router.
+  returned: success
+  type: complex
+  contains:
+    href:
+      description: API URL to get details about this extra route.
+      returned: success
+      type: str
+      sample: https://api.cloudscale.ch/v1/routers/7c36ecaf-a326-46d3-b7f1-e6aaa4e00acc/extra-routes/6a93aef2-16ca-452c-adbc-a476a911923c
+    uuid:
+      description: The unique identifier of the extra route.
+      returned: success
+      type: str
+      sample: 6a93aef2-16ca-452c-adbc-a476a911923c
+    destination:
+      description: The destination network in normalized/uncompressed CIDR notation.
+      returned: success
+      type: str
+      sample: 0.0.0.0/0
+    next_hop:
+      description: The normalized/uncompressed next hop IP address.
+      returned: success
+      type: str
+      sample: 10.10.20.1
 state:
   description: State of the router.
   returned: success
