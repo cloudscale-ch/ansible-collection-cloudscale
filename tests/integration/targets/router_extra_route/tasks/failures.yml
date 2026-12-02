@@ -1,0 +1,22 @@
+---
+- name: Fail to create route without destination and next_hop
+  cloudscale_ch.cloud.router_extra_route:
+    router: '{{ test_router.uuid }}'
+    state: present
+  register: result
+  failed_when: false
+- name: 'VERIFY: Missing destination/next_hop'
+  assert:
+    that:
+      - "'state is present but all of the following are missing: destination, next_hop' in result.msg"
+
+- name: Fail to delete route without uuid
+  cloudscale_ch.cloud.router_extra_route:
+    router: '{{ test_router.uuid }}'
+    state: absent
+  register: result
+  failed_when: false
+- name: 'VERIFY: Missing uuid for absent'
+  assert:
+    that:
+      - "'state is absent but all of the following are missing: uuid' in result.msg"
