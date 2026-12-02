@@ -1,0 +1,52 @@
+---
+- name: Create test network
+  cloudscale_ch.cloud.network:
+    name: '{{ cloudscale_resource_prefix }}-rer-net'
+    zone: '{{ cloudscale_test_zone }}'
+    auto_create_ipv4_subnet: false
+  register: test_network
+
+- name: Wait for network API propagation
+  ansible.builtin.pause:
+    seconds: 5
+
+- name: Create test subnet
+  cloudscale_ch.cloud.subnet:
+    cidr: '10.254.42.0/24'
+    network:
+      uuid: '{{ test_network.uuid }}'
+  register: test_subnet
+  retries: 3
+  delay: 3
+  until: test_subnet is succeeded
+
+- name: Verify subnet belongs to our network
+  assert:
+    that:
+      - test_subnet.network.uuid == test_network.uuid
+    fail_msg: "Subnet lookup returned a subnet on a different network (CIDR collision)."
+
+- name: Create test router
+  cloudscale_ch.cloud.router:
+    name: '{{ cloudscale_resource_prefix }}-rer-router'
+    zone: '{{ cloudscale_test_zone }}'
+  register: test_router
+
+- name: Wait for router API propagation
+  ansible.builtin.pause:
+    seconds: 2
+
+- name: Attach test interface via module
+  cloudscale_ch.cloud.interface:
+    router: '{{ test_router.uuid }}'
+    network: '{{ test_network.uuid }}'
+    addresses:
+      - subnet: '{{ test_subnet.uuid }}'
+        address: '10.254.42.1'
+  register: iface_result
+
+- name: Extract interface info
+  set_fact:
+    test_interface: "{{ iface_result }}"
+    test_interface_address: "{{ (iface_result.addresses | first).address }}"
+    test_next_hop: '10.254.42.254'
