@@ -1,4 +1,20 @@
 ---
+- name: Look up leftover extra routes
+  cloudscale_ch.cloud.router:
+    uuid: '{{ test_router.uuid }}'
+    name: '{{ test_router.name }}'
+  check_mode: true
+  register: router_info
+  when: test_router.uuid is defined
+  ignore_errors: true
+
+- name: Delete leftover extra routes
+  cloudscale_ch.cloud.router_extra_route:
+    router: '{{ test_router.uuid }}'
+    uuid: '{{ item.uuid }}'
+    state: absent
+  loop: '{{ router_info.extra_routes | default([]) }}'
+  ignore_errors: true
 - name: Delete test interface
   cloudscale_ch.cloud.interface:
     router: '{{ test_router.uuid }}'
