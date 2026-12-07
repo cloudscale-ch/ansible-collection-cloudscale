@@ -23,7 +23,7 @@
     that:
       - route is changed
       - route.destination == '192.168.0.0/16'
-      - route.next_hop == "{{ test_next_hop }}"
+      - route.next_hop == test_next_hop
       - route.uuid is defined
       - route.state == 'present'
 
