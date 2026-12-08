@@ -1,0 +1,4 @@
+major_changes:
+  - Add router_extra_route module
+minor_changes:
+  - router - Extend router module documentation with extra routes.
