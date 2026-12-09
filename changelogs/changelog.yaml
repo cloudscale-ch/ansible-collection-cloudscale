@@ -227,3 +227,16 @@ releases:
     fragments:
     - add-update-support-for-routers.yml
     release_date: '2026-10-01'
+  2.9.0:
+    changes:
+      major_changes:
+      - Add router_extra_route module
+      minor_changes:
+      - router - Extend router module documentation with extra routes.
+    fragments:
+    - extend-router-with-extra-routes.yml
+    modules:
+    - description: Manages router extra routes on the cloudscale.ch IaaS service
+      name: router_extra_route
+      namespace: ''
+    release_date: '2026-12-09'

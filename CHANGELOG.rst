@@ -4,6 +4,24 @@ Ansible Collection cloudscale.ch Release Notes
 
 .. contents:: Topics
 
+v2.9.0
+======
+
+Major Changes
+-------------
+
+- Add router_extra_route module
+
+Minor Changes
+-------------
+
+- router - Extend router module documentation with extra routes.
+
+New Modules
+-----------
+
+- router_extra_route - Manages router extra routes on the cloudscale.ch IaaS service
+
 v2.8.0
 ======
 
