@@ -13,7 +13,7 @@ from time import sleep
 from copy import deepcopy
 from ansible.module_utils.basic import env_fallback
 from ansible.module_utils.urls import fetch_url
-from ansible.module_utils._text import to_text
+from ansible.module_utils.common.text.converters import to_text
 
 
 VALID_TOKEN = re.compile(r'^[a-zA-Z0-9-._]+\Z')
