@@ -235,7 +235,7 @@ from ..module_utils.api import (
     AnsibleCloudscaleBase,
     cloudscale_argument_spec,
 )
-from ansible.module_utils._text import (
+from ansible.module_utils.common.text.converters import (
     to_text
 )
 
