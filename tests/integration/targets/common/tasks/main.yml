@@ -2,5 +2,8 @@
 # Password to use for test server
 # This has to be set as a fact, otherwise a new password will be generated
 # on every variable access.
+# Since ansible-core 2.22, the password lookup registers the generated value as
+# a secret. A failure in the server module's no_log would therefore be hidden.
+# With a reversed string the server module is the only thing marking it as a secret.
 - set_fact:
-    cloudscale_test_password: "{{ lookup('password', '/dev/null length=15 chars=ascii_letters') }}"
+    cloudscale_test_password: "{{ lookup('password', '/dev/null length=15 chars=ascii_letters') | reverse }}"

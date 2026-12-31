@@ -466,8 +466,15 @@
     that:
       - server_password is changed
       - server_password.state == 'absent'
-      # Verify password is not logged
-      - server_password.diff.after.password != cloudscale_test_password
+      # Verify password is not returned (only before ansible-core 2.22)
+      - >-
+        ansible_version.full is version('2.22', '>=')
+        or server_password.diff.after.password != cloudscale_test_password
+- name: Verify password is masked in the output (ansible-core >= 2.22)
+  assert:
+    that:
+      - server_password.diff.after.password | mask_secrets == '$REDACTED$'
+  when: ansible_version.full is version('2.22', '>=')
 
 - name: Test create server with password
   cloudscale_ch.cloud.server:
@@ -481,8 +488,10 @@
     that:
       - server_password is changed
       - server_password.state == 'running'
-      # Verify password is not logged
-      - server_password.diff.after.password != cloudscale_test_password
+      # Verify password is not returned (only before ansible-core 2.22)
+      - >-
+        ansible_version.full is version('2.22', '>=')
+        or server_password.diff.after.password != cloudscale_test_password
 
 - name: Test create server with password idempotence
   cloudscale_ch.cloud.server:
